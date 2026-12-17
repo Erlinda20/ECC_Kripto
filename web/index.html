@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Ruang Aman — Demo ECDH</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/key-downloads.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Ruang Aman beranda">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span>ruang<span class="brand-light">aman</span></span>
+    </a>
+    <span class="local-pill"><span class="live-dot"></span> proses lokal</span>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DEMO KRIPTOGRAFI · ECDH + AES-GCM</p>
+        <h1>Catatanmu, <span>tetap rahasia.</span></h1>
+        <p class="hero-description">Buat kunci ECC, enkripsi file untuk penerima, lalu pulihkan dengan private key yang cocok. Semua proses berjalan di browser ini.</p>
+        <div class="hero-note"><span aria-hidden="true">✳</span><span>Private key dan isi file tidak dikirim ke server.</span></div>
+      </div>
+      <div class="hero-visual" aria-label="Ilustrasi pertukaran kunci ECC">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="orbit-core"><span>ECC</span><small>P-256</small></div>
+        <span class="node node-a">dₐ</span><span class="node node-b">Qᵦ</span><span class="node node-c">Z = dₐQᵦ</span>
+      </div>
+    </section>
+
+    <section class="how-it-works" aria-labelledby="how-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">ALUR KRIPTOGRAFI</p><h2 id="how-title">ECC membuka jalan, AES menjaga file.</h2></div>
+        <p class="section-sidecopy">ECDH menyepakati rahasia bersama tanpa mengirimkan private key.</p>
+      </div>
+      <div class="flow-grid">
+        <article class="flow-card"><span class="flow-number">01</span><div class="flow-icon icon-key">⌘</div><h3>Sepakati rahasia</h3><p>ECDH pada kurva P-256 menghasilkan shared secret di sisi pengirim dan penerima.</p><code>dₑ × Qᵣ = dᵣ × Qₑ</code></article>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <article class="flow-card"><span class="flow-number">02</span><div class="flow-icon icon-mix">⤨</div><h3>Turunkan kunci</h3><p>HKDF-SHA-256 mengolah shared secret dan salt acak menjadi kunci simetris.</p><code>shared secret → 256-bit key</code></article>
+        <div class="flow-arrow" aria-hidden="true">→</div>
+        <article class="flow-card"><span class="flow-number">03</span><div class="flow-icon icon-lock">▣</div><h3>Lindungi file</h3><p>AES-256-GCM menyandikan file dan memberi tag untuk mendeteksi perubahan.</p><code>ciphertext + authentication tag</code></article>
+      </div>
+    </section>
+
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="section-heading workspace-heading">
+        <div><p class="eyebrow">COBA LANGSUNG</p><h2 id="workspace-title">Ruang kerja enkripsi</h2></div>
+        <span class="secure-badge"><span aria-hidden="true">✓</span> tidak ada unggahan</span>
+      </div>
+
+      <div class="tool-grid">
+        <article class="tool-card key-card">
+          <div class="tool-heading"><span class="step-tag">LANGKAH 1</span><span class="tool-icon">⌘</span></div>
+          <h3>Buat pasangan kunci</h3>
+          <p class="tool-copy">Penerima membuat public key dan private key. Bagikan public key saja.</p>
+          <div class="key-illustration"><div class="key-file"><span class="file-glyph public-glyph">↗</span><span><b>Public key</b><small>boleh dibagikan</small></span><span class="file-check">✓</span></div><div class="key-file"><span class="file-glyph private-glyph">⌑</span><span><b>Private key</b><small>simpan dengan aman</small></span><span class="file-check">●</span></div></div>
+          <button class="button button-dark" id="generate-keys" type="button"><span>Generate key pair</span><span aria-hidden="true">↗</span></button>
+          <div class="key-downloads" id="key-downloads" hidden><button type="button" id="download-public">Unduh public key</button><button type="button" id="download-private">Unduh private key</button></div>
+          <p class="microcopy">Format kunci: JSON JWK · kurva P-256</p>
+        </article>
+
+        <article class="tool-card encrypt-card">
+          <div class="tool-heading"><span class="step-tag">LANGKAH 2</span><span class="tool-icon">↗</span></div>
+          <h3>Enkripsi untuk penerima</h3>
+          <p class="tool-copy">Pilih file dan public key penerima. Hasilnya berupa envelope terenkripsi.</p>
+          <label class="upload-box" for="encrypt-file"><span class="upload-icon">↑</span><span><b>Pilih file yang ingin dijaga</b><small id="encrypt-file-name">TXT, PDF, gambar, dan lainnya</small></span><span class="upload-action">Pilih</span></label>
+          <input class="visually-hidden" id="encrypt-file" type="file">
+          <label class="field-label" for="recipient-public-key">Public key penerima <span>.json</span></label>
+          <label class="file-picker" for="recipient-public-key"><span>＋</span><span id="recipient-key-name">Pilih file public key</span><span class="picker-end">JWK</span></label>
+          <input class="visually-hidden" id="recipient-public-key" type="file" accept=".json,application/json">
+          <button class="button button-accent" id="encrypt-button" type="button"><span>Enkripsi file</span><span aria-hidden="true">↗</span></button>
+          <p class="microcopy">Kunci sementara baru dibuat untuk setiap file.</p>
+        </article>
+
+        <article class="tool-card decrypt-card">
+          <div class="tool-heading"><span class="step-tag">LANGKAH 3</span><span class="tool-icon">↓</span></div>
+          <h3>Pulihkan file</h3>
+          <p class="tool-copy">Buka envelope dengan private key penerima yang cocok.</p>
+          <label class="upload-box" for="encrypted-file"><span class="upload-icon">↑</span><span><b>Pilih envelope terenkripsi</b><small id="encrypted-file-name">File .ecc atau .json</small></span><span class="upload-action">Pilih</span></label>
+          <input class="visually-hidden" id="encrypted-file" type="file" accept=".ecc,.json,application/json">
+          <label class="field-label" for="recipient-private-key">Private key penerima <span>rahasia</span></label>
+          <label class="file-picker" for="recipient-private-key"><span>＋</span><span id="private-key-name">Pilih file private key</span><span class="picker-end">JWK</span></label>
+          <input class="visually-hidden" id="recipient-private-key" type="file" accept=".json,application/json">
+          <button class="button button-outline" id="decrypt-button" type="button"><span>Dekripsi file</span><span aria-hidden="true">↓</span></button>
+          <p class="microcopy">Tag GCM memeriksa apakah data berubah.</p>
+        </article>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite" hidden><span class="status-icon" id="status-icon">✓</span><span id="status-message"></span><button id="status-close" type="button" aria-label="Tutup pesan">×</button></div>
+    </section>
+
+    <section class="security-note">
+      <div class="shield-icon">◇</div>
+      <div><p class="eyebrow">CATATAN KEAMANAN</p><h2>Enkripsi menjaga isi. Verifikasi kunci menjaga tujuan.</h2><p>Pastikan public key benar-benar milik penerima. Demo ini belum mengautentikasi pengirim: siapa pun yang memiliki public key penerima dapat membuat file terenkripsi untuknya. Jangan gunakan private key sungguhan yang penting untuk demonstrasi.</p></div>
+      <div class="security-side"><span class="side-line"></span><b>Browser Crypto API</b><small>ECDH · HKDF · AES-GCM</small></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">R</span><span>ruang<span class="brand-light">aman</span></span></a><span>Demo pembelajaran ECC · semua operasi kriptografi berjalan di perangkatmu.</span><a href="#how-it-works">Lihat alur ↑</a></footer>
+</body>
+</html>

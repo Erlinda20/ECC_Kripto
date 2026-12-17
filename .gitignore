@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.py[cod]
+*_private.pem
+*.ecc.json
+*_dibuka.*

@@ -1,0 +1,5 @@
+.key-downloads{display:flex;gap:7px;margin-top:8px}
+.key-downloads[hidden]{display:none}
+.key-downloads button{flex:1;border:1px solid #dce8e1;background:#f7fbf8;border-radius:7px;padding:8px 5px;color:#326b50;font:600 9px 'DM Sans',sans-serif;cursor:pointer}
+.key-downloads button:hover{background:#eaf6ee}
+.key-downloads button:focus-visible{outline:3px solid #87c8a6;outline-offset:2px}
